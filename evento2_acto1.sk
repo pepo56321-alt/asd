@@ -1,0 +1,675 @@
+# ==========================================================
+# EVENTO 2 - ACTO 1 (Base para actos futuros)
+# - Todo queda apagado hasta /e2acto1 on
+# ==========================================================
+
+options:
+  # --------------------------
+  # ZONA ACTO 1
+  # --------------------------
+  e2_world: world
+  e2_center_x: 131
+  e2_center_y: 64
+  e2_center_z: -3539
+  e2_radius: 50
+  e2_whisper_seconds: 25
+
+  # --------------------------
+  # TITULOS
+  # --------------------------
+  e2_act_title: &aACTO I
+  e2_act_subtitle: &7La multitud
+
+  magia_title: &bMAGIA DESBLOQUEADA
+  magia_subtitle: &7Habla con Uli para comenzar
+
+  # --------------------------
+  # PREFIJOS NPC
+  # --------------------------
+  e2_sarah_prefix: &dSarah&7: &f
+  pepo_prefix: &a[Pepo]&7: &f
+  mateo_prefix: &a[Mateo]&7: &f
+  uli_prefix: &a[Uli]&7: &f
+
+  # --------------------------
+  # EVENTO "BROTE DE LA VIDA"
+  # --------------------------
+  brote_world: world
+  brote_start_x: 328
+  brote_start_y: 78
+  brote_start_z: -3704
+
+  brote_altar_x: 441
+  brote_altar_y: 69
+  brote_altar_z: -4086
+  brote_trigger_radius: 50
+
+  brote_p1: ULic6
+  brote_p2: MG210
+
+  brote_prefix: &d&lBrote&7: &f
+
+
+# ==========================================================
+# HELPER - CHECK ZONA (sin distance)
+# ==========================================================
+function e2_in_zone(p: player) :: boolean:
+  if world of {_p} is not "{@e2_world}":
+    return false
+
+  set {_x} to x-coordinate of {_p}
+  set {_z} to z-coordinate of {_p}
+
+  if {_x} < {@e2_center_x} - {@e2_radius}:
+    return false
+  if {_x} > {@e2_center_x} + {@e2_radius}:
+    return false
+  if {_z} < {@e2_center_z} - {@e2_radius}:
+    return false
+  if {_z} > {@e2_center_z} + {@e2_radius}:
+    return false
+
+  return true
+
+
+# ==========================================================
+# ACTO 1 - TOGGLE + TEST
+# ==========================================================
+command /e2acto1 [<text>]:
+  permission: op
+  trigger:
+    if arg-1 is not set:
+      send "&7Uso: &f/e2acto1 on&7 | &f/e2acto1 off&7 | &f/e2acto1 test" to player
+      stop
+
+    if arg-1 is "on":
+      set {e2.acto1.enabled} to true
+      send "&aActo 1 ACTIVADO." to player
+
+      loop all players:
+        if e2_in_zone(loop-player) is true:
+          send title "{@e2_act_title}" with subtitle "{@e2_act_subtitle}" to loop-player for 10 ticks, 60 ticks, 10 ticks
+      stop
+
+    if arg-1 is "off":
+      delete {e2.acto1.enabled}
+      send "&cActo 1 DESACTIVADO." to player
+      stop
+
+    if arg-1 is "test":
+      send "&7--- TEST ACTO 1 ---" to player
+
+      if {e2.acto1.enabled} is set:
+        send "&aActo1: ON" to player
+      else:
+        send "&cActo1: OFF" to player
+
+      if e2_in_zone(player) is true:
+        send "&aZona: OK (estas dentro)" to player
+      else:
+        send "&cZona: NO (estas fuera)" to player
+
+      send "&7Susurros: salen cada {@e2_whisper_seconds}s si Acto1 ON y estas en zona." to player
+      send "&7Brote: /aceptarBrote solo funciona si Acto1 ON." to player
+      send "&7Historia: /e2historia solo funciona si Acto1 ON." to player
+      stop
+
+    send "&7Uso: &f/e2acto1 on&7 | &f/e2acto1 off&7 | &f/e2acto1 test" to player
+    stop
+
+
+# ==========================================================
+# SUSURROS PERIODICOS (random)
+# - Solo si Acto1 ON
+# - Solo a jugadores en zona
+# ==========================================================
+every {@e2_whisper_seconds} seconds:
+  if {e2.acto1.enabled} is not set:
+    stop
+
+  loop all players:
+    if e2_in_zone(loop-player) is true:
+      set {_r} to random integer between 1 and 24
+
+      if {_r} is 1:
+        send "&8[?]&7: &f...te vimos." to loop-player
+      else if {_r} is 2:
+        send "&8[?]&7: &f...no mires atras." to loop-player
+      else if {_r} is 3:
+        send "&8[?]&7: &f...ven." to loop-player
+      else if {_r} is 4:
+        send "&8[?]&7: &f...mas cerca." to loop-player
+      else if {_r} is 5:
+        send "&8[?]&7: &f...escuchas el mar?" to loop-player
+      else if {_r} is 6:
+        send "&8[?]&7: &f...no es un sueno." to loop-player
+      else if {_r} is 7:
+        send "&8[?]&7: &f...ya empezo." to loop-player
+      else if {_r} is 8:
+        send "&8[?]&7: &f...no estas solo." to loop-player
+      else if {_r} is 9:
+        send "&8[?]&7: &f...te falta valor." to loop-player
+      else if {_r} is 10:
+        send "&8[?]&7: &f...te falta sangre." to loop-player
+      else if {_r} is 11:
+        send "&8[?]&7: &f...no vuelvas." to loop-player
+      else if {_r} is 12:
+        send "&8[?]&7: &f...volves igual." to loop-player
+      else if {_r} is 13:
+        send "&8[?]&7: &f...abri." to loop-player
+      else if {_r} is 14:
+        send "&8[?]&7: &f...no lo liberes." to loop-player
+      else if {_r} is 15:
+        send "&8[?]&7: &f...lo de abajo escucha." to loop-player
+      else if {_r} is 16:
+        send "&8[?]&7: &f...la tierra esta enferma." to loop-player
+      else if {_r} is 17:
+        send "&8[?]&7: &f...cuando oscurezca, mira al agua." to loop-player
+      else if {_r} is 18:
+        send "&8[?]&7: &f...la isla no perdona." to loop-player
+      else if {_r} is 19:
+        send "&8[?]&7: &f...no es tu eleccion." to loop-player
+      else if {_r} is 20:
+        send "&8[?]&7: &f...no todos vuelven." to loop-player
+      else if {_r} is 21:
+        send "&8[?]&7: &f...te estan llamando." to loop-player
+      else if {_r} is 22:
+        send "&8[?]&7: &f...preparate." to loop-player
+      else if {_r} is 23:
+        send "&8[?]&7: &f...corre." to loop-player
+      else if {_r} is 24:
+        send "&8[?]&7: &f...silencio." to loop-player
+
+
+# ==========================================================
+# NPC DIALOGOS (ACTO 1)
+# IDs:
+# 1 Sarah | 2 Aldren | 3 Dorian | 4 Elric | 5 Heraldo | 6 Tejedora | 7 Mensajero | 8 Devoto | 9 Guardian Brote
+# ==========================================================
+command /e2npc [<number>]:
+  trigger:
+    if {e2.acto1.enabled} is not set:
+      send "&7(Acto 1 esta apagado.)" to player
+      stop
+
+    if arg-1 is not set:
+      stop
+
+    if arg-1 is 1:
+      send "{@e2_sarah_prefix}Todos estos aldeanos aqui encerrados… &cson unos mounstros&f" to player
+      stop
+
+    if arg-1 is 2:
+      send "&c[Aldren]&7: &fSiento un hambre insaciable..." to player
+      stop
+
+    if arg-1 is 3:
+      if {e2.npcstep::%uuid of player%::3} is not set:
+        set {e2.npcstep::%uuid of player%::3} to 1
+
+      if {e2.npcstep::%uuid of player%::3} is 1:
+        send "&c[Dorian]&7: &fNo me mires. No soy yo." to player
+        set {e2.npcstep::%uuid of player%::3} to 2
+        stop
+      if {e2.npcstep::%uuid of player%::3} is 2:
+        send "&c[Dorian]&7: &fSe mueven cuando nadie mira." to player
+        set {e2.npcstep::%uuid of player%::3} to 3
+        stop
+      if {e2.npcstep::%uuid of player%::3} is 3:
+        send "&c[Dorian]&7: &fYa estamos adentro." to player
+        set {e2.npcstep::%uuid of player%::3} to 1
+        stop
+
+    if arg-1 is 4:
+      if {e2.npcstep::%uuid of player%::4} is not set:
+        set {e2.npcstep::%uuid of player%::4} to 1
+
+      if {e2.npcstep::%uuid of player%::4} is 1:
+        send "&6[Elric]&7: &fNo fue un accidente..." to player
+        set {e2.npcstep::%uuid of player%::4} to 2
+        stop
+      if {e2.npcstep::%uuid of player%::4} is 2:
+        send "&6[Elric]&7: &fNos encerraron para protegerlos..." to player
+        set {e2.npcstep::%uuid of player%::4} to 3
+        stop
+      if {e2.npcstep::%uuid of player%::4} is 3:
+        send "&6[Elric]&7: &fSi me sacas de aca... no voy a poder frenarme." to player
+        set {e2.npcstep::%uuid of player%::4} to 1
+        stop
+
+    if arg-1 is 5:
+      if {e2.npcstep::%uuid of player%::5} is not set:
+        set {e2.npcstep::%uuid of player%::5} to 1
+
+      if {e2.npcstep::%uuid of player%::5} is 1:
+        send "&b[Heraldo]&7: &fSe acerca." to player
+        set {e2.npcstep::%uuid of player%::5} to 2
+        stop
+      if {e2.npcstep::%uuid of player%::5} is 2:
+        send "&b[Heraldo]&7: &fNo es una eleccion." to player
+        set {e2.npcstep::%uuid of player%::5} to 3
+        stop
+      if {e2.npcstep::%uuid of player%::5} is 3:
+        send "&b[Heraldo]&7: &fTe esperan lejos de aca." to player
+        set {e2.npcstep::%uuid of player%::5} to 1
+        stop
+
+    if arg-1 is 6:
+      if {e2.npcstep::%uuid of player%::6} is not set:
+        set {e2.npcstep::%uuid of player%::6} to 1
+
+      if {e2.npcstep::%uuid of player%::6} is 1:
+        send "&d[Tejedora]&7: &fLas cuerdas se tensan solas." to player
+        set {e2.npcstep::%uuid of player%::6} to 2
+        stop
+      if {e2.npcstep::%uuid of player%::6} is 2:
+        send "&d[Tejedora]&7: &fComo si algo tirara... desde arriba." to player
+        set {e2.npcstep::%uuid of player%::6} to 3
+        stop
+      if {e2.npcstep::%uuid of player%::6} is 3:
+        send "&d[Tejedora]&7: &fNo estamos atados a la tierra." to player
+        set {e2.npcstep::%uuid of player%::6} to 1
+        stop
+
+    if arg-1 is 7:
+      if {e2.npcstep::%uuid of player%::7} is not set:
+        set {e2.npcstep::%uuid of player%::7} to 1
+
+      if {e2.npcstep::%uuid of player%::7} is 1:
+        send "&2[Mensajero]&7: &fTe van a llamar." to player
+        set {e2.npcstep::%uuid of player%::7} to 2
+        stop
+      if {e2.npcstep::%uuid of player%::7} is 2:
+        send "&2[Mensajero]&7: &fNo vas a ir. Te van a llevar." to player
+        set {e2.npcstep::%uuid of player%::7} to 3
+        stop
+      if {e2.npcstep::%uuid of player%::7} is 3:
+        send "&2[Mensajero]&7: &fCuando el viento se corte... mira arriba." to player
+        set {e2.npcstep::%uuid of player%::7} to 1
+        stop
+
+    if arg-1 is 8:
+      if {e2.npcstep::%uuid of player%::8} is not set:
+        set {e2.npcstep::%uuid of player%::8} to 1
+
+      if {e2.npcstep::%uuid of player%::8} is 1:
+        send "&5[Devoto]&7: &fMataron a los heraldos del Dios..." to player
+        set {e2.npcstep::%uuid of player%::8} to 2
+        stop
+      if {e2.npcstep::%uuid of player%::8} is 2:
+        send "&5[Devoto]&7: &fYa no es un juego." to player
+        set {e2.npcstep::%uuid of player%::8} to 3
+        stop
+      if {e2.npcstep::%uuid of player%::8} is 3:
+        send "&5[Devoto]&7: &fAhora esta enojado." to player
+        set {e2.npcstep::%uuid of player%::8} to 1
+        stop
+
+    if arg-1 is 9:
+      send "&a[Guardián]&7: &fEse brote respira... y el altar lo reclama." to player
+      send "&a[Guardián]&7: &7Si aceptas la mision, escribi: &e/aceptarBrote" to player
+      stop
+
+
+# ==========================================================
+# EVENTO BROTE - TEST / DEBUG
+# ==========================================================
+command /e2brotetest:
+  permission: op
+  trigger:
+    send "&7--- TEST BROTE ---" to player
+    if {e2.acto1.enabled} is set:
+      send "&aActo1: ON" to player
+    else:
+      send "&cActo1: OFF (nada del brote funcionara)" to player
+
+    if {e2.brote.state} is set:
+      send "&7Estado brote: &f%{e2.brote.state}%" to player
+    else:
+      send "&7Estado brote: &f(no iniciado)" to player
+
+    if {e2.brote.carrier} is set:
+      send "&7Carrier UUID: &f%{e2.brote.carrier}%" to player
+    else:
+      send "&7Carrier UUID: &f(none)" to player
+
+    if {e2.brote.traitor} is set:
+      send "&7Traitor UUID: &f%{e2.brote.traitor}%" to player
+    else:
+      send "&7Traitor UUID: &f(none)" to player
+    stop
+
+
+# ==========================================================
+# OP: dar Brote de la Vida (para meterlo en tu cofre)
+# ==========================================================
+command /e2broteitem:
+  permission: op
+  trigger:
+    if {e2.acto1.enabled} is not set:
+      send "&7(Acto 1 esta apagado.)" to player
+      stop
+
+    set {_brote} to cherry sapling
+    set name of {_brote} to "&d&lBrote de la Vida"
+    set lore of {_brote} to "&7Un fragmento de vida que no deberia existir aqui." and "&8Llevalo al altar. No lo pierdas."
+    enchant {_brote} with unbreaking 1
+    give {_brote} to player
+    send "{@brote_prefix}&aTe di el Brote de la Vida." to player
+    stop
+
+
+# ==========================================================
+# EVENTO BROTE - Aceptar / Portador / Oferta / Traicion / Trigger
+# ==========================================================
+command /aceptarBrote:
+  trigger:
+    if {e2.acto1.enabled} is not set:
+      send "&7(Acto 1 esta apagado.)" to player
+      stop
+
+    if name of player is not "{@brote_p1}":
+      if name of player is not "{@brote_p2}":
+        send "&7No sos parte de este evento." to player
+        stop
+
+    set {e2.brote.accepted::%uuid of player%} to true
+    send "{@brote_prefix}&aAceptaste la mision." to player
+
+    set {_count} to 0
+    loop all players:
+      if name of loop-player is "{@brote_p1}":
+        if {e2.brote.accepted::%uuid of loop-player%} is set:
+          add 1 to {_count}
+      if name of loop-player is "{@brote_p2}":
+        if {e2.brote.accepted::%uuid of loop-player%} is set:
+          add 1 to {_count}
+
+    if {_count} < 2:
+      send "{@brote_prefix}&7Falta que el otro jugador acepte." to player
+      stop
+
+    # Ambos aceptaron -> arrancar
+    set {e2.brote.state} to "running"
+    delete {e2.brote.carrier}
+    delete {e2.brote.traitor}
+    delete {e2.brote.triggered}
+    delete {e2.brote.debuff_left}
+
+    # oferta a los 20s
+    set {e2.brote.offer_left} to 20
+    delete {e2.brote.offer_sent}
+    delete {e2.brote.loyal}
+
+    loop all players:
+      if name of loop-player is "{@brote_p1}":
+        send "{@brote_prefix}&fLa mision comenzo. &eElijan bien quien lo llevara." to loop-player
+        teleport loop-player to location("{@brote_world}", {@brote_start_x}, {@brote_start_y}, {@brote_start_z})
+
+      if name of loop-player is "{@brote_p2}":
+        send "{@brote_prefix}&fLa mision comenzo. &eElijan bien quien lo llevara." to loop-player
+        teleport loop-player to location("{@brote_world}", {@brote_start_x}, {@brote_start_y}, {@brote_start_z})
+
+    stop
+
+
+# Detectar portador (cherry sapling con nombre)
+every 3 seconds:
+  if {e2.acto1.enabled} is not set:
+    stop
+  if {e2.brote.state} is not "running":
+    stop
+  if {e2.brote.carrier} is set:
+    stop
+
+  loop all players:
+    if name of loop-player is "{@brote_p1}":
+      if loop-player has cherry sapling named "&d&lBrote de la Vida":
+        set {e2.brote.carrier} to uuid of loop-player
+        send "{@brote_prefix}&fAhora vos llevas el brote." to loop-player
+    if name of loop-player is "{@brote_p2}":
+      if loop-player has cherry sapling named "&d&lBrote de la Vida":
+        set {e2.brote.carrier} to uuid of loop-player
+        send "{@brote_prefix}&fAhora vos llevas el brote." to loop-player
+
+
+# Action bar al portador (coords)
+every 2 seconds:
+  if {e2.acto1.enabled} is not set:
+    stop
+  if {e2.brote.state} is not "running":
+    stop
+  if {e2.brote.carrier} is not set:
+    stop
+
+  loop all players:
+    if uuid of loop-player is {e2.brote.carrier}:
+      if loop-player has cherry sapling named "&d&lBrote de la Vida":
+        send action bar "&dBrote de la Vida &7-> &fLlevalo a: &a{@brote_altar_x} {@brote_altar_y} {@brote_altar_z}" to loop-player
+      stop
+
+
+# Oferta de traicion (20s despues)
+every 1 second:
+  if {e2.acto1.enabled} is not set:
+    stop
+  if {e2.brote.state} is not "running":
+    stop
+  if {e2.brote.offer_left} is not set:
+    stop
+  if {e2.brote.offer_sent} is set:
+    stop
+
+  if {e2.brote.offer_left} <= 0:
+    set {e2.brote.offer_sent} to true
+    if {e2.brote.carrier} is not set:
+      stop
+
+    loop all players:
+      if name of loop-player is "{@brote_p1}":
+        if uuid of loop-player is not {e2.brote.carrier}:
+          send "&8[?]&7: &fLa oportunidad ya esta frente a vos..." to loop-player
+          send "&7- Aceptar traicion: &e/traicionarBrote" to loop-player
+          send "&7- Rechazar: &a/noTraicionarBrote" to loop-player
+      if name of loop-player is "{@brote_p2}":
+        if uuid of loop-player is not {e2.brote.carrier}:
+          send "&8[?]&7: &fLa oportunidad ya esta frente a vos..." to loop-player
+          send "&7- Aceptar traicion: &e/traicionarBrote" to loop-player
+          send "&7- Rechazar: &a/noTraicionarBrote" to loop-player
+    stop
+
+  remove 1 from {e2.brote.offer_left}
+
+
+command /traicionarBrote:
+  trigger:
+    if {e2.acto1.enabled} is not set:
+      stop
+    if {e2.brote.state} is not "running":
+      send "&7No hay evento activo." to player
+      stop
+
+    if name of player is not "{@brote_p1}":
+      if name of player is not "{@brote_p2}":
+        stop
+
+    if {e2.brote.carrier} is not set:
+      send "{@brote_prefix}&7Todavia nadie tomo el brote." to player
+      stop
+
+    if uuid of player is {e2.brote.carrier}:
+      send "{@brote_prefix}&7No podes aceptar esto si llevas el brote." to player
+      stop
+
+    if {e2.brote.loyal} is set:
+      if uuid of player is {e2.brote.loyal}:
+        send "{@brote_prefix}&7Ya rechazaste la tentacion." to player
+        stop
+
+    if {e2.brote.traitor} is set:
+      send "{@brote_prefix}&7Ya hay una decision tomada." to player
+      stop
+
+    set {e2.brote.traitor} to uuid of player
+    send "&cAceptaste la tentacion." to player
+    send "&7Esperá. Se activara cuando esten cerca del altar." to player
+    stop
+
+
+command /noTraicionarBrote:
+  trigger:
+    if {e2.acto1.enabled} is not set:
+      stop
+    if {e2.brote.state} is not "running":
+      stop
+    if {e2.brote.carrier} is not set:
+      stop
+
+    if uuid of player is {e2.brote.carrier}:
+      send "{@brote_prefix}&7Vos llevas el brote. Esta decision no es para vos." to player
+      stop
+
+    if {e2.brote.traitor} is set:
+      send "{@brote_prefix}&7Ya hay una decision tomada." to player
+      stop
+
+    set {e2.brote.loyal} to uuid of player
+    send "&aRechazaste la tentacion." to player
+    stop
+
+
+# Trigger a 50 bloques del altar (si hubo traicion)
+every 2 seconds:
+  if {e2.acto1.enabled} is not set:
+    stop
+  if {e2.brote.state} is not "running":
+    stop
+  if {e2.brote.traitor} is not set:
+    stop
+  if {e2.brote.triggered} is set:
+    stop
+  if {e2.brote.carrier} is not set:
+    stop
+
+  set {_inrange} to false
+
+  loop all players:
+    if uuid of loop-player is {e2.brote.carrier}:
+      set {_x} to x-coordinate of loop-player
+      set {_z} to z-coordinate of loop-player
+
+      if {_x} >= {@brote_altar_x} - {@brote_trigger_radius}:
+        if {_x} <= {@brote_altar_x} + {@brote_trigger_radius}:
+          if {_z} >= {@brote_altar_z} - {@brote_trigger_radius}:
+            if {_z} <= {@brote_altar_z} + {@brote_trigger_radius}:
+              set {_inrange} to true
+              send title "&c&lFUISTE TRAICIONADO" with subtitle "&7No vas a llegar..." to loop-player for 10 ticks, 50 ticks, 10 ticks
+              set {e2.brote.debuff_left} to 12
+
+  if {_inrange} is false:
+    stop
+
+  set {e2.brote.triggered} to true
+
+  loop all players:
+    if uuid of loop-player is {e2.brote.traitor}:
+      give netherite sword to loop-player
+      send "&cAhora." to loop-player
+      stop
+
+
+# Debuff persistente (12s) al portador
+every 1 second:
+  if {e2.acto1.enabled} is not set:
+    stop
+  if {e2.brote.state} is not "running":
+    stop
+  if {e2.brote.debuff_left} is not set:
+    stop
+
+  if {e2.brote.debuff_left} <= 0:
+    delete {e2.brote.debuff_left}
+    stop
+
+  if {e2.brote.carrier} is not set:
+    stop
+
+  loop all players:
+    if uuid of loop-player is {e2.brote.carrier}:
+      apply blindness 5 to loop-player for 2 seconds
+      apply slowness 3 to loop-player for 2 seconds
+      stop
+
+  remove 1 from {e2.brote.debuff_left}
+
+
+# Guardar recompensa si muere el portador (NO entregar ahora)
+on death:
+  if {e2.acto1.enabled} is not set:
+    stop
+  if {e2.brote.state} is not "running":
+    stop
+  if {e2.brote.traitor} is not set:
+    stop
+  if victim is not a player:
+    stop
+  if uuid of victim is not {e2.brote.carrier}:
+    stop
+
+  loop all players:
+    if uuid of loop-player is {e2.brote.traitor}:
+      set {e2.brote.reward_pending::%uuid of loop-player%} to 1
+      send "&6Tu recompensa fue marcada. Se entregara mas adelante." to loop-player
+
+  set {e2.brote.state} to "ended"
+  stop
+
+
+# ==========================================================
+# BROTE - RESET / STATE (OP)
+# ==========================================================
+command /e2brotreset:
+  permission: op
+  trigger:
+    delete {e2.brote.state}
+    delete {e2.brote.carrier}
+    delete {e2.brote.traitor}
+    delete {e2.brote.triggered}
+    delete {e2.brote.debuff_left}
+    delete {e2.brote.offer_left}
+    delete {e2.brote.offer_sent}
+    delete {e2.brote.loyal}
+
+    loop all players:
+      if name of loop-player is "{@brote_p1}":
+        delete {e2.brote.accepted::%uuid of loop-player%}
+      if name of loop-player is "{@brote_p2}":
+        delete {e2.brote.accepted::%uuid of loop-player%}
+
+    send "{@brote_prefix}&aBrote reseteado. Listo para testear de nuevo." to player
+    stop
+
+
+command /e2brotestate:
+  permission: op
+  trigger:
+    send "&7--- ESTADO BROTE ---" to player
+
+    if {e2.acto1.enabled} is set:
+      send "&aActo1: ON" to player
+    else:
+      send "&cActo1: OFF" to player
+
+    if {e2.brote.state} is set:
+      send "&7State: &f%{e2.brote.state}%" to player
+    else:
+      send "&7State: &f(no iniciado)" to player
+
+    send "&7Carrier: &f%{e2.brote.carrier}%" to player
+    send "&7Traitor: &f%{e2.brote.traitor}%" to player
+    send "&7Triggered: &f%{e2.brote.triggered}%" to player
+    send "&7DebuffLeft: &f%{e2.brote.debuff_left}%" to player
+    send "&7OfferLeft: &f%{e2.brote.offer_left}%" to player
+    send "&7OfferSent: &f%{e2.brote.offer_sent}%" to player
+    send "&7Loyal: &f%{e2.brote.loyal}%" to player
+    stop
